@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support Ticket Triage Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9; color: #1e293b; line-height: 1.5;
+    }
+    header {
+      background: #1e293b; color: #f8fafc; padding: 20px 32px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 600; }
+    header .meta { font-size: 0.8rem; color: #94a3b8; }
+    main { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+    h2 { font-size: 1rem; font-weight: 600; color: #475569; text-transform: uppercase;
+          letter-spacing: 0.05em; margin: 0 0 14px; }
+    section { background: #fff; border-radius: 8px; padding: 22px 24px;
+               margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+    /* stat cards */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: #fff; border-radius: 8px; padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08); border-left: 4px solid #cbd5e1;
+    }
+    .stat-card.open   { border-left-color: #dc2626; }
+    .stat-card.esc    { border-left-color: #7c3aed; }
+    .stat-card.crit   { border-left-color: #ea580c; }
+    .stat-card.high   { border-left-color: #ca8a04; }
+    .stat-card .num   { font-size: 2rem; font-weight: 700; line-height: 1; }
+    .stat-card .lbl   { font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+
+    /* chart */
+    .chart-wrap { max-height: 320px; }
+
+    /* tables */
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th {
+      text-align: left; padding: 8px 10px; font-size: 0.75rem; font-weight: 600;
+      color: #64748b; text-transform: uppercase; letter-spacing: 0.04em;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr.hotrow td { background: #fff7ed; }
+    td.ids { font-size: 0.75rem; color: #475569; }
+    td.desc, td.expl { font-size: 0.8rem; color: #475569; }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 9999px;
+      font-size: 0.72rem; font-weight: 600; color: #fff;
+    }
+    .pill {
+      display: inline-block; padding: 1px 7px; border-radius: 9999px;
+      font-size: 0.7rem; font-weight: 500; color: #fff;
+    }
+    .no-data { color: #94a3b8; font-style: italic; padding: 16px 0; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Support Ticket Triage Dashboard</h1>
+  <span class="meta">50 tickets &nbsp;|&nbsp; Generated 2026-05-15 11:11</span>
+</header>
+<main>
+
+  <!-- Backlog stats -->
+  <div class="stats-grid">
+    <div class="stat-card open">
+      <div class="num">13</div>
+      <div class="lbl">Open Tickets</div>
+    </div>
+    <div class="stat-card esc">
+      <div class="num">5</div>
+      <div class="lbl">Escalated</div>
+    </div>
+    <div class="stat-card crit">
+      <div class="num">3</div>
+      <div class="lbl">Critical Priority</div>
+    </div>
+    <div class="stat-card high">
+      <div class="num">17</div>
+      <div class="lbl">High Priority</div>
+    </div>
+  </div>
+
+  <!-- Category bar chart -->
+  <section>
+    <h2>Ticket Volume by Category</h2>
+    <div class="chart-wrap">
+      <canvas id="categoryChart"></canvas>
+    </div>
+  </section>
+
+  <!-- Recurring customer hotspots -->
+  <section>
+    <h2>Recurring Customer Hotspots <span style="font-weight:400;color:#94a3b8">(2+ tickets)</span></h2>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th><th>Tickets</th><th>Open/Esc</th>
+          <th>Ticket IDs</th><th>Latest Status / Priority</th><th>Risk Flags</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="hotrow">
+          <td><strong>CUST-4421</strong></td>
+          <td style="text-align:center">5</td>
+          <td style="text-align:center">3</td>
+          <td class="ids">TKT-044 TKT-029 TKT-017 TKT-004 TKT-001</td>
+          <td><span class="badge" style="background:#dc2626">Open</span> <span class="badge" style="background:#ea580c">High</span></td>
+          <td></td>
+        </tr>
+        <tr class="hotrow">
+          <td><strong>CUST-1155</strong></td>
+          <td style="text-align:center">5</td>
+          <td style="text-align:center">3</td>
+          <td class="ids">TKT-048 TKT-034 TKT-019 TKT-011 TKT-005</td>
+          <td><span class="badge" style="background:#7c3aed">Escalated</span> <span class="badge" style="background:#ea580c">High</span></td>
+          <td></td>
+        </tr>
+        <tr class="hotrow">
+          <td><strong>CUST-5502</strong></td>
+          <td style="text-align:center">5</td>
+          <td style="text-align:center">3</td>
+          <td class="ids">TKT-045 TKT-035 TKT-025 TKT-015 TKT-006</td>
+          <td><span class="badge" style="background:#dc2626">Open</span> <span class="badge" style="background:#dc2626">Critical</span></td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td><strong>CUST-2891</strong></td>
+          <td style="text-align:center">4</td>
+          <td style="text-align:center">0</td>
+          <td class="ids">TKT-047 TKT-032 TKT-013 TKT-002</td>
+          <td><span class="badge" style="background:#16a34a">Resolved</span> <span class="badge" style="background:#ca8a04">Medium</span></td>
+          <td></td>
+        </tr>
+        <tr class="hotrow">
+          <td><strong>CUST-3310</strong></td>
+          <td style="text-align:center">4</td>
+          <td style="text-align:center">2</td>
+          <td class="ids">TKT-039 TKT-024 TKT-009 TKT-003</td>
+          <td><span class="badge" style="background:#dc2626">Open</span> <span class="badge" style="background:#ea580c">High</span></td>
+          <td><span class="pill" style="background:#dc2626">Legal</span> <span class="pill" style="background:#7c3aed">Churn</span></td>
+        </tr>
+        <tr class="">
+          <td><strong>CUST-6671</strong></td>
+          <td style="text-align:center">4</td>
+          <td style="text-align:center">0</td>
+          <td class="ids">TKT-042 TKT-030 TKT-020 TKT-008</td>
+          <td><span class="badge" style="background:#16a34a">Resolved</span> <span class="badge" style="background:#ea580c">High</span></td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td><strong>CUST-7743</strong></td>
+          <td style="text-align:center">4</td>
+          <td style="text-align:center">0</td>
+          <td class="ids">TKT-043 TKT-033 TKT-023 TKT-012</td>
+          <td><span class="badge" style="background:#16a34a">Resolved</span> <span class="badge" style="background:#16a34a">Low</span></td>
+          <td></td>
+        </tr>
+        <tr class="hotrow">
+          <td><strong>CUST-8801</strong></td>
+          <td style="text-align:center">4</td>
+          <td style="text-align:center">4</td>
+          <td class="ids">TKT-049 TKT-038 TKT-026 TKT-014</td>
+          <td><span class="badge" style="background:#dc2626">Open</span> <span class="badge" style="background:#ea580c">High</span></td>
+          <td><span class="pill" style="background:#7c3aed">Churn</span></td>
+        </tr>
+        <tr class="">
+          <td><strong>CUST-9921</strong></td>
+          <td style="text-align:center">4</td>
+          <td style="text-align:center">0</td>
+          <td class="ids">TKT-050 TKT-040 TKT-028 TKT-018</td>
+          <td><span class="badge" style="background:#16a34a">Resolved</span> <span class="badge" style="background:#16a34a">Low</span></td>
+          <td></td>
+        </tr>
+        <tr class="hotrow">
+          <td><strong>CUST-2234</strong></td>
+          <td style="text-align:center">3</td>
+          <td style="text-align:center">3</td>
+          <td class="ids">TKT-037 TKT-021 TKT-007</td>
+          <td><span class="badge" style="background:#7c3aed">Escalated</span> <span class="badge" style="background:#ea580c">High</span></td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td><strong>CUST-4892</strong></td>
+          <td style="text-align:center">3</td>
+          <td style="text-align:center">0</td>
+          <td class="ids">TKT-036 TKT-022 TKT-010</td>
+          <td><span class="badge" style="background:#16a34a">Resolved</span> <span class="badge" style="background:#16a34a">Low</span></td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td><strong>CUST-3344</strong></td>
+          <td style="text-align:center">3</td>
+          <td style="text-align:center">0</td>
+          <td class="ids">TKT-046 TKT-031 TKT-016</td>
+          <td><span class="badge" style="background:#16a34a">Resolved</span> <span class="badge" style="background:#ca8a04">Medium</span></td>
+          <td></td>
+        </tr>
+        <tr class="">
+          <td><strong>CUST-1122</strong></td>
+          <td style="text-align:center">2</td>
+          <td style="text-align:center">0</td>
+          <td class="ids">TKT-041 TKT-027</td>
+          <td><span class="badge" style="background:#16a34a">Resolved</span> <span class="badge" style="background:#16a34a">Low</span></td>
+          <td></td>
+        </tr></tbody>
+    </table>
+  </section>
+
+  <!-- Risk flag alerts -->
+  <section>
+    <h2>Risk Flag Alerts <span style="font-weight:400;color:#94a3b8">(legal risk or churn risk)</span></h2>
+    
+    <table>
+      <thead>
+        <tr>
+          <th>Ticket</th><th>Customer</th><th>Priority</th><th>Status</th>
+          <th>Flags</th><th>Description</th><th>AI Explanation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>TKT-009</strong></td>
+          <td>CUST-3310</td>
+          <td><span class="badge" style="background:#dc2626">Critical</span></td>
+          <td><span class="badge" style="background:#16a34a">Resolved</span></td>
+          <td><span class="pill" style="background:#dc2626">Legal</span>  </td>
+          <td class="desc">Model is confidently citing sources that don't exist. Our legal team is furious. We deployed this for contract review and it fabricated three case references.</td>
+          <td class="expl">The customer's model is hallucinating sources, which has led to legal issues. The legal team is involved, and the model has fabricated case references, making it a critical issue that requires immediate attention.</td>
+        </tr>
+        <tr>
+          <td><strong>TKT-024</strong></td>
+          <td>CUST-3310</td>
+          <td><span class="badge" style="background:#ea580c">High</span></td>
+          <td><span class="badge" style="background:#dc2626">Open</span></td>
+          <td> <span class="pill" style="background:#7c3aed">Churn</span> <span class="pill" style="background:#0284c7">Repeat</span></td>
+          <td class="desc">Model hallucinations continuing despite changes from TKT-009. Three weeks and this is still happening in production. We are considering switching providers.</td>
+          <td class="expl">The customer is experiencing ongoing model hallucinations in production despite prior changes, and they are considering switching providers. This is the third ticket submitted by the customer, following TKT-003 and TKT-009, which were previously resolved. The customer's expression of considering alternatives and the persistence of the issue justify a high priority.</td>
+        </tr>
+        <tr>
+          <td><strong>TKT-026</strong></td>
+          <td>CUST-8801</td>
+          <td><span class="badge" style="background:#ea580c">High</span></td>
+          <td><span class="badge" style="background:#dc2626">Open</span></td>
+          <td> <span class="pill" style="background:#7c3aed">Churn</span> <span class="pill" style="background:#0284c7">Repeat</span></td>
+          <td class="desc">Still no resolution on TKT-014. Customer escalating to account manager.</td>
+          <td class="expl">The customer is escalating the issue to their account manager and has a history of one prior unresolved ticket, which indicates a high priority and potential churn risk.</td>
+        </tr>
+        <tr>
+          <td><strong>TKT-039</strong></td>
+          <td>CUST-3310</td>
+          <td><span class="badge" style="background:#ea580c">High</span></td>
+          <td><span class="badge" style="background:#dc2626">Open</span></td>
+          <td> <span class="pill" style="background:#7c3aed">Churn</span> <span class="pill" style="background:#0284c7">Repeat</span></td>
+          <td class="desc">We are cancelling our subscription (ref TKT-009 TKT-024). Please process cancellation and arrange data export.</td>
+          <td class="expl">The customer is requesting cancellation of their subscription and has referenced two prior tickets, with one still unresolved. The customer's history and explicit mention of cancellation indicate a high churn risk and justify a high priority.</td>
+        </tr>
+        <tr>
+          <td><strong>TKT-049</strong></td>
+          <td>CUST-8801</td>
+          <td><span class="badge" style="background:#ea580c">High</span></td>
+          <td><span class="badge" style="background:#dc2626">Open</span></td>
+          <td> <span class="pill" style="background:#7c3aed">Churn</span> <span class="pill" style="background:#0284c7">Repeat</span></td>
+          <td class="desc">Latency from TKT-038 getting worse. Now 30+ seconds. No response to previous ticket.</td>
+          <td class="expl">The customer is experiencing increased latency of 30+ seconds, which is a performance issue that has been reported before in TKT-038. The customer has also mentioned that they have not received a response to their previous ticket, which is a strong implicit churn signal. Additionally, the customer has a history of submitting repeated tickets, with three prior tickets still unresolved, which further supports the high priority assessment.</td>
+        </tr></tbody>
+    </table>
+  </section>
+
+</main>
+
+<script>
+  const ctx = document.getElementById('categoryChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ["Model Output", "Integration", "Performance", "Billing", "Safety", "Onboarding", "Account"],
+      datasets: [{
+        label: 'Tickets',
+        data: [20, 11, 7, 5, 3, 3, 1],
+        backgroundColor: [
+          '#3b82f6','#8b5cf6','#10b981','#f59e0b',
+          '#ef4444','#06b6d4','#f97316','#6366f1'
+        ].slice(0, 7),
+        borderRadius: 4,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y} tickets` } }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
